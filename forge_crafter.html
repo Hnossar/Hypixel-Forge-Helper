@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hypixel SkyBlock — Forge</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   HYPIXEL SKYBLOCK COLOR SYSTEM
+   Based on the game's actual UI palette
+══════════════════════════════════════════ */
+:root {
+  /* Backgrounds */
+  --bg-void:    #0a0b0d;
+  --bg-deep:    #0f1117;
+  --bg-panel:   #161922;
+  --bg-card:    #1c2030;
+  --bg-card2:   #222840;
+  --bg-hover:   #252b3d;
+
+  /* Borders */
+  --border:     #2d3450;
+  --border-lit: #3d4a70;
+  --border-glow:#6a5a20;
+
+  /* Rarity colors — straight from SkyBlock */
+  --common:     #aaaaaa;
+  --uncommon:   #55ff55;
+  --rare:       #5555ff;
+  --epic:       #aa00aa;
+  --legendary:  #ffaa00;
+  --mythic:     #ff55ff;
+  --special:    #ff5555;
+
+  /* Gold UI tone */
+  --gold:       #c8972a;
+  --gold-l:     #ffaa00;
+  --gold-d:     #7a5510;
+  --gold-bg:    rgba(200,151,42,0.08);
+  --gold-glow:  rgba(255,170,0,0.18);
+
+  /* Status */
+  --green:      #55ff55;
+  --red:        #ff5555;
+  --orange:     #ffaa00;
+  --blue:       #5555ff;
+  --aqua:       #55ffff;
+  --white:      #ffffff;
+
+  /* Text */
+  --text:       #f0ecd8;
+  --text2:      #8a90a8;
+  --text3:      #4a5068;
+
+  /* Minecraft UI dark gray */
+  --mc-ui-dark: #1a1a2e;
+  --mc-ui-mid:  #252540;
+
+  --font-head: 'Cinzel', serif;
+  --font-body: 'Source Sans 3', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg-void);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  overflow: hidden;
+}
+
+/* scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-lit); }
+
+/* ── APP SHELL ── */
+.app { display: grid; grid-template-rows: 54px 1fr; height: 100vh; }
+
+/* ── HEADER ── */
+.hdr {
+  background: var(--mc-ui-dark);
+  border-bottom: 2px solid var(--gold-d);
+  box-shadow: 0 2px 20px rgba(200,151,42,0.15);
+  display: flex; align-items: center; padding: 0 20px; gap: 16px; position: relative;
+  z-index: 10;
+}
+.hdr::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.4;
+}
+.hdr-anvil { font-size: 22px; filter: drop-shadow(0 0 6px rgba(255,170,0,0.5)); }
+.hdr-texts {}
+.hdr-title {
+  font-family: var(--font-head);
+  font-size: 17px; font-weight: 900;
+  color: var(--gold-l);
+  letter-spacing: 3px; text-transform: uppercase;
+  text-shadow: 0 0 20px rgba(255,170,0,0.4);
+}
+.hdr-sub { font-size: 11px; color: var(--text3); letter-spacing: 1px; margin-top: 1px; }
+.hdr-divider { width: 1px; height: 28px; background: var(--border); margin: 0 4px; }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.hdr-sel-info { font-size: 12px; color: var(--gold); font-weight: 700; letter-spacing: 1px; }
+
+/* ── MAIN GRID ── */
+.main { display: grid; grid-template-columns: 290px 1fr 306px; overflow: hidden; }
+
+/* ── PANEL ── */
+.panel {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.panel-body { flex: 1; overflow-y: auto; padding: 10px; }
+
+/* ── TABS ── */
+.tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.tab {
+  flex: 1; padding: 9px 4px;
+  font-family: var(--font-body); font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; text-align: center; cursor: pointer;
+  color: var(--text3); border-bottom: 2px solid transparent; transition: all .15s;
+}
+.tab.on { color: var(--gold-l); border-bottom-color: var(--gold); background: var(--gold-bg); }
+.tab:hover:not(.on) { color: var(--text2); background: var(--bg-hover); }
+
+/* ── SEARCH ── */
+.srch-wrap { padding: 10px 10px 7px; flex-shrink: 0; }
+.srch {
+  width: 100%;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text); font-family: var(--font-body); font-size: 14px;
+  padding: 7px 12px 7px 34px; outline: none; transition: border-color .15s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%234a5068' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.156a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 10px center;
+}
+.srch:focus { border-color: var(--gold-d); }
+.srch::placeholder { color: var(--text3); }
+
+/* ── CATEGORY LABEL ── */
+.cat-lbl {
+  font-family: var(--font-head); font-size: 10px; font-weight: 700;
+  color: var(--gold); letter-spacing: 2px; text-transform: uppercase;
+  padding: 12px 6px 5px; margin-top: 2px;
+  border-bottom: 1px solid var(--border-glow);
+  display: flex; align-items: center; gap: 6px;
+  text-shadow: 0 0 10px rgba(200,151,42,0.3);
+}
+.cat-lbl:first-child { margin-top: 0; }
+
+/* ── RECIPE CARD (left) ── */
+.rc {
+  padding: 9px 10px; border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer; margin-bottom: 4px;
+  transition: all .15s;
+  display: flex; align-items: center; gap: 9px;
+  position: relative; overflow: hidden;
+}
+.rc::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: transparent; transition: background .15s;
+}
+.rc:hover { border-color: var(--border-lit); background: var(--bg-hover); }
+.rc:hover::before { background: var(--gold-d); }
+.rc.on { border-color: var(--gold-d); background: var(--bg-card2); }
+.rc.on::before { background: var(--gold); }
+
+.rc-ico, .rc-ico-ph {
+  width: 34px; height: 34px; border-radius: 4px;
+  flex-shrink: 0; object-fit: contain;
+  background: var(--bg-deep); border: 1px solid var(--border);
+  image-rendering: pixelated;
+}
+.rc-ico-ph { display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.rc-info { flex: 1; min-width: 0; }
+.rc-name {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rc.on .rc-name { color: var(--gold-l); }
+.rc-meta { font-size: 11px; color: var(--text3); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chk { color: var(--gold); font-size: 15px; flex-shrink: 0; text-shadow: 0 0 8px var(--gold); }
+
+/* ── RARITY COLORS ── */
+.r-COMMON    { color: var(--common); }
+.r-UNCOMMON  { color: var(--uncommon); }
+.r-RARE      { color: var(--rare); }
+.r-EPIC      { color: var(--epic); }
+.r-LEGENDARY { color: var(--legendary); }
+.r-MYTHIC    { color: var(--mythic); }
+
+/* ── CENTER ── */
+.center { background: var(--bg-deep); overflow-y: auto; }
+.no-sel {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; color: var(--text3); text-align: center; gap: 16px;
+}
+.no-sel-ico { font-size: 60px; opacity: .2; filter: grayscale(0.5); }
+.no-sel-h {
+  font-family: var(--font-head); font-size: 13px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--text3);
+}
+.no-sel-h2 { font-size: 13px; color: var(--text3); max-width: 210px; line-height: 1.7; opacity: .6; }
+
+/* ── FORGE CARD (center) ── */
+.fc {
+  margin: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glow);
+  border-radius: 8px; overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,170,0,0.05);
+}
+
+.fc-hdr {
+  background: linear-gradient(135deg, #1a1408 0%, #201a08 50%, #1a1408 100%);
+  border-bottom: 1px solid var(--border-glow);
+  padding: 13px 16px; display: flex; align-items: center; gap: 12px;
+  position: relative;
+}
+.fc-hdr::after {
+  content: ''; position: absolute; bottom: 0; left: 16px; right: 16px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,170,0,0.3), transparent);
+}
+
+.fc-img, .fc-img-ph {
+  width: 44px; height: 44px; border-radius: 6px; flex-shrink: 0;
+  background: var(--bg-deep); border: 1px solid var(--border);
+  object-fit: contain; image-rendering: pixelated;
+}
+.fc-img-ph { display: flex; align-items: center; justify-content: center; font-size: 22px; }
+
+.fc-name {
+  font-family: var(--font-head); font-size: 16px; font-weight: 900;
+  color: var(--gold-l); line-height: 1.2;
+  text-shadow: 0 0 15px rgba(255,170,0,0.3);
+}
+.fc-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.fc-rarity { font-size: 12px; font-weight: 700; }
+.fc-hotm { font-size: 11px; color: var(--text3); }
+.fc-time {
+  font-size: 11px; color: var(--aqua); background: rgba(85,255,255,0.07);
+  border: 1px solid rgba(85,255,255,0.2); border-radius: 3px; padding: 1px 6px;
+}
+
+.fc-body { padding: 12px 14px; }
+
+/* ── SECTION LABEL ── */
+.sec-lbl {
+  font-family: var(--font-head); font-size: 10px; font-weight: 700;
+  color: var(--text2); letter-spacing: 2px; text-transform: uppercase;
+  padding: 10px 6px 6px; display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--border); margin-bottom: 6px;
+}
+.sec-lbl .sc { font-family: var(--font-body); font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 3px; }
+
+/* ── INGREDIENT TABLE ── */
+.ih {
+  display: grid; grid-template-columns: 1fr 76px 76px 76px;
+  gap: 4px; padding: 3px 8px; margin-bottom: 4px;
+  font-size: 10px; font-weight: 700; color: var(--text3);
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.ir {
+  display: grid; grid-template-columns: 1fr 76px 76px 76px;
+  gap: 4px; align-items: start; padding: 7px 8px;
+  border-radius: 5px; margin-bottom: 3px;
+  border: 1px solid transparent; transition: background .1s, border-color .1s;
+}
+.ir:hover { background: var(--bg-card2); border-color: var(--border); }
+
+.ir-name-wrap { display: flex; flex-direction: column; gap: 4px; }
+.ir-name-row { display: flex; align-items: center; gap: 7px; }
+.item-ico-ph {
+  width: 20px; height: 20px; border-radius: 3px;
+  background: var(--bg-deep); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; flex-shrink: 0; color: var(--text3);
+}
+.chain-ico { font-size: 12px; flex-shrink: 0; opacity: 0.8; }
+.ir-item-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.ir-item-name.is-chain { color: var(--aqua); }
+
+.ir-val { font-size: 14px; font-weight: 700; text-align: right; padding-top: 3px; }
+.ir-need { color: var(--text2); }
+.ir-have.ok  { color: var(--green); }
+.ir-have.lo  { color: var(--red); }
+.ir-miss.need { color: var(--orange); font-weight: 900; }
+.ir-miss.done { color: var(--green); }
+
+/* ── SUB-CHAIN ── */
+.sub-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700; color: var(--text3);
+  background: var(--bg-card2); border: 1px solid var(--border);
+  border-radius: 3px; padding: 2px 8px; cursor: pointer;
+  transition: all .15s; margin-top: 2px; align-self: flex-start;
+}
+.sub-btn:hover { border-color: var(--gold-d); color: var(--gold); }
+.sub-btn.active { border-color: var(--gold-d); color: var(--gold); background: var(--gold-bg); }
+
+.sub-block {
+  display: none; margin-top: 4px; margin-left: 4px;
+  border-left: 2px solid var(--border-glow); padding-left: 10px;
+}
+.sub-block.open { display: block; }
+
+.sr {
+  display: grid; grid-template-columns: 1fr 76px 76px 76px;
+  gap: 4px; align-items: center; padding: 5px 6px;
+  border-radius: 4px; margin-bottom: 2px;
+  font-size: 12px; color: var(--text2); font-weight: 600;
+  transition: background .1s;
+}
+.sr:hover { background: var(--bg-card2); }
+.sr-name { display: flex; align-items: center; gap: 5px; }
+.sr-need, .sr-have, .sr-miss { text-align: right; font-weight: 700; }
+.sr-have.ok { color: var(--green); }
+.sr-have.lo { color: var(--red); }
+.sr-miss.need { color: var(--orange); }
+.sr-miss.done { color: var(--green); }
+
+/* ── TOTAL BLOCK ── */
+.total-blk {
+  margin: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glow);
+  border-radius: 8px; overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.total-hdr {
+  background: linear-gradient(135deg, #0e1a0e, #151f15);
+  border-bottom: 1px solid rgba(85,255,85,0.15);
+  padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+}
+.total-hdr-title {
+  font-family: var(--font-head); font-size: 11px; font-weight: 700;
+  color: var(--green); letter-spacing: 2px; text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(85,255,85,0.2);
+  flex: 1;
+}
+.chips { display: flex; gap: 7px; flex-wrap: wrap; }
+.chip { padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+.ch-t  { background: rgba(200,151,42,0.1); color: var(--gold); border: 1px solid var(--gold-d); }
+.ch-m  { background: rgba(255,85,85,0.1);  color: var(--red);  border: 1px solid rgba(255,85,85,0.3); }
+.ch-ok { background: rgba(85,255,85,0.08); color: var(--green); border: 1px solid rgba(85,255,85,0.25); }
+.total-body { padding: 10px 14px; }
+
+.miss-row {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-left: 3px solid var(--orange);
+  border-radius: 5px; margin-bottom: 4px; transition: background .1s;
+}
+.miss-row:hover { background: var(--bg-card2); }
+.miss-n { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); }
+.miss-q { font-size: 14px; font-weight: 900; color: var(--orange); }
+
+/* ── INVENTORY (right) ── */
+.inv-section-lbl {
+  font-family: var(--font-head); font-size: 10px; font-weight: 700;
+  color: var(--text2); letter-spacing: 2px; text-transform: uppercase;
+  padding: 10px 4px 5px; margin-top: 4px;
+  border-bottom: 1px solid var(--border); margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.inv-section-lbl:first-child { margin-top: 0; }
+
+.inv-row {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  border-radius: 5px; border: 1px solid var(--border);
+  background: var(--bg-card); margin-bottom: 4px;
+  border-left-width: 3px; transition: background .1s;
+}
+.inv-row:hover { background: var(--bg-card2); }
+
+.inv-ico-ph {
+  width: 22px; height: 22px; border-radius: 3px;
+  background: var(--bg-deep); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; flex-shrink: 0; color: var(--text3);
+}
+.inv-n {
+  flex: 1; font-size: 13px; font-weight: 600; color: var(--text2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.inv-n.forged { color: var(--aqua); }
+.inv-need-badge {
+  font-size: 10px; color: var(--text3); font-weight: 700;
+  background: var(--bg-deep); border: 1px solid var(--border);
+  border-radius: 3px; padding: 1px 5px; flex-shrink: 0; white-space: nowrap;
+}
+
+.inv-q {
+  width: 60px; background: var(--bg-deep); border: 1px solid var(--border);
+  border-radius: 4px; color: var(--gold-l);
+  font-family: var(--font-body); font-size: 14px; font-weight: 700;
+  padding: 3px 6px; text-align: center; outline: none; transition: border-color .15s;
+  flex-shrink: 0;
+}
+.inv-q:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(200,151,42,0.15); }
+.inv-q::-webkit-inner-spin-button, .inv-q::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+/* status bar left */
+.inv-ok   { border-left-color: var(--green) !important; }
+.inv-miss { border-left-color: var(--orange) !important; }
+.inv-zero { border-left-color: var(--border) !important; }
+
+/* ── BUTTONS ── */
+.btn {
+  background: var(--bg-card);
+  border: 1px solid var(--gold-d);
+  border-radius: 5px; color: var(--gold);
+  font-family: var(--font-body); font-size: 12px; font-weight: 700;
+  letter-spacing: 1px; padding: 7px 14px;
+  cursor: pointer; text-transform: uppercase; transition: all .15s; white-space: nowrap;
+}
+.btn:hover { background: var(--gold-bg); border-color: var(--gold); color: var(--gold-l); }
+.btn.danger { border-color: rgba(255,85,85,0.4); color: var(--red); background: rgba(255,85,85,0.05); }
+.btn.danger:hover { background: rgba(255,85,85,0.15); border-color: var(--red); }
+
+.empty { color: var(--text3); font-size: 14px; text-align: center; padding: 30px 10px; line-height: 1.8; }
+
+/* ── PROGRESS BAR (optional future) ── */
+.prog-row { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── HEADER ── -->
+<div class="hdr">
+  <div class="hdr-anvil">⚒</div>
+  <div class="hdr-texts">
+    <div class="hdr-title">Forge Calculator</div>
+    <div class="hdr-sub">HYPIXEL SKYBLOCK · THE FORGE · DWARVEN MINES</div>
+  </div>
+  <div class="hdr-divider"></div>
+  <div class="hdr-right">
+    <span id="sel-info" class="hdr-sel-info"></span>
+    <button class="btn danger" onclick="clearSel()">✕ Limpar seleção</button>
+    <button class="btn" onclick="clearInv()">⟳ Limpar inventário</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ── LEFT: recipe browser ── -->
+  <div class="panel">
+    <div class="srch-wrap">
+      <input class="srch" id="srch" placeholder="Buscar receita..." oninput="renderLeft()">
+    </div>
+    <div class="tabs">
+      <div class="tab on" id="tab-all" onclick="setFilter('all')">Todas</div>
+      <div class="tab" id="tab-sel" onclick="setFilter('sel')">Selecionadas</div>
+    </div>
+    <div class="panel-body" id="left"></div>
+  </div>
+
+  <!-- ── CENTER: breakdown ── -->
+  <div class="center" id="center">
+    <div class="no-sel" id="no-sel">
+      <div class="no-sel-ico">⚒</div>
+      <div class="no-sel-h">Selecione uma receita</div>
+      <div class="no-sel-h2">Clique em receitas à esquerda para calcular os materiais necessários</div>
+    </div>
+    <div id="breakdown" style="display:none"></div>
+  </div>
+
+  <!-- ── RIGHT: inventory ── -->
+  <div class="panel" style="border-right:none">
+    <div class="tabs">
+      <div class="tab on" id="tab-inv" onclick="setRight('inv')">Inventário</div>
+      <div class="tab" id="tab-miss" onclick="setRight('miss')">Faltando</div>
+    </div>
+    <div class="panel-body" id="right"></div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  RECIPE DATABASE
+// ════════════════════════════════════════════════════
+const DB = [
+  // ── REFINED MATERIALS ──
+  { id:'ref_mith',  name:'Refined Mithril',   cat:'Refined Materials', rarity:'EPIC',      hotm:2, time:'6h',      skyId:'REFINED_MITHRIL',
+    ings:[{item:'Enchanted Mithril',qty:160}] },
+  { id:'ref_tit',   name:'Refined Titanium',  cat:'Refined Materials', rarity:'LEGENDARY', hotm:2, time:'12h',     skyId:'REFINED_TITANIUM',
+    ings:[{item:'Enchanted Titanium',qty:16}] },
+  { id:'ref_dia',   name:'Refined Diamond',   cat:'Refined Materials', rarity:'EPIC',      hotm:2, time:'8h',      skyId:'REFINED_DIAMOND',
+    ings:[{item:'Enchanted Diamond Block',qty:2}] },
+  { id:'pure_mith', name:'Pure Mithril',      cat:'Refined Materials', rarity:'EPIC',      hotm:4, time:'12h',     skyId:'PURE_MITHRIL',
+    ings:[{item:'Refined Mithril',qty:2}] },
+
+  // ── MATERIALS ──
+  { id:'glacite_j', name:'Glacite Jewel',     cat:'Materials', rarity:'UNCOMMON', hotm:2, time:'30m',
+    ings:[{item:'Glacite',qty:64}] },
+  { id:'bej_hnd',   name:'Bejeweled Handle',  cat:'Materials', rarity:'RARE',     hotm:2, time:'30m',     skyId:'BEJEWELED_HANDLE',
+    ings:[{item:'Glacite Jewel',qty:3}] },
+  { id:'gold_plate',name:'Golden Plate',      cat:'Materials', rarity:'RARE',     hotm:2, time:'6h',      skyId:'GOLDEN_PLATE',
+    ings:[{item:'Enchanted Gold Block',qty:2},{item:'Glacite Jewel',qty:5},{item:'Refined Diamond',qty:1}] },
+  { id:'fuel_can',  name:'Fuel Canister',     cat:'Materials', rarity:'RARE',     hotm:2, time:'10h',     skyId:'FUEL_TANK',
+    ings:[{item:'Enchanted Coal Block',qty:2}] },
+  { id:'drill_mot', name:'Drill Motor',       cat:'Materials', rarity:'RARE',     hotm:2, time:'1d 6h',   skyId:'DRILL_MOTOR',
+    ings:[{item:'Enchanted Iron Block',qty:1},{item:'Enchanted Redstone Block',qty:3},{item:'Golden Plate',qty:1},{item:'Treasurite',qty:10}] },
+  { id:'mith_plate',name:'Mithril Plate',     cat:'Materials', rarity:'RARE',     hotm:3, time:'18h',     skyId:'MITHRIL_PLATE',
+    ings:[{item:'Refined Mithril',qty:5},{item:'Golden Plate',qty:1},{item:'Enchanted Iron Block',qty:1},{item:'Refined Titanium',qty:1}] },
+  { id:'gem_mix',   name:'Gemstone Mixture',  cat:'Materials', rarity:'RARE',     hotm:4, time:'4h',      skyId:'GEMSTONE_MIXTURE',
+    ings:[{item:'Fine Jade Gemstone',qty:4},{item:'Fine Amber Gemstone',qty:4},{item:'Fine Amethyst Gemstone',qty:4},{item:'Fine Sapphire Gemstone',qty:4},{item:'Sludge Juice',qty:320}] },
+
+  // ── PICKAXES ──
+  { id:'ref_mith_pick', name:'Refined Mithril Pickaxe', cat:'Pickaxes', rarity:'RARE', hotm:3, time:'30s', skyId:'REFINED_MITHRIL_PICKAXE',
+    ings:[{item:'Refined Mithril',qty:3},{item:'Bejeweled Handle',qty:2},{item:'Refined Diamond',qty:1},{item:'Enchanted Gold',qty:30}] },
+
+  // ── DRILLS ──
+  { id:'dr_226',   name:'Mithril Drill SX-R226',  cat:'Drills', rarity:'RARE',      hotm:2, time:'4h',   skyId:'MITHRIL_DRILL_SX_R226',
+    ings:[{item:'Refined Mithril',qty:3},{item:'Fuel Canister',qty:1},{item:'Drill Motor',qty:1}] },
+  { id:'dr_326',   name:'Mithril Drill SX-R326',  cat:'Drills', rarity:'EPIC',      hotm:3, time:'30s',  skyId:'MITHRIL_DRILL_SX_R326',
+    ings:[{item:'Mithril Drill SX-R226',qty:1},{item:'Golden Plate',qty:1},{item:'Mithril Plate',qty:1}] },
+  { id:'ruby_tx15',name:'Ruby Drill TX-15',        cat:'Drills', rarity:'RARE',      hotm:4, time:'4h',   skyId:'RUBY_DRILL_TX_15',
+    ings:[{item:'Drill Motor',qty:1},{item:'Fuel Canister',qty:1},{item:'Flawless Ruby Gemstone',qty:1},{item:'Refined Mithril',qty:3}] },
+  { id:'gem_lt522',name:'Gemstone Drill LT-522',   cat:'Drills', rarity:'EPIC',      hotm:5, time:'30s',  skyId:'GEMSTONE_DRILL_LT_522',
+    ings:[{item:'Ruby Drill TX-15',qty:1},{item:'Gemstone Mixture',qty:3}] },
+  { id:'topaz_kgr',name:'Topaz Drill KGR-12',      cat:'Drills', rarity:'EPIC',      hotm:5, time:'30s',  skyId:'TOPAZ_DRILL_KGR_12',
+    ings:[{item:'Ruby Drill TX-15',qty:1},{item:'Flawless Topaz Gemstone',qty:1},{item:'Gemstone Mixture',qty:4}] },
+  { id:'tit_355',  name:'Titanium Drill DR-X355',  cat:'Drills', rarity:'EPIC',      hotm:5, time:'4h',   skyId:'TITANIUM_DRILL_DR_X355',
+    ings:[{item:'Drill Motor',qty:1},{item:'Fuel Canister',qty:1},{item:'Golden Plate',qty:6},{item:'Refined Titanium',qty:8},{item:'Refined Mithril',qty:8}] },
+  { id:'tit_455',  name:'Titanium Drill DR-X455',  cat:'Drills', rarity:'EPIC',      hotm:5, time:'30s',  skyId:'TITANIUM_DRILL_DR_X455',
+    ings:[{item:'Titanium Drill DR-X355',qty:1},{item:'Refined Diamond',qty:10},{item:'Refined Titanium',qty:12},{item:'Mithril Plate',qty:5}] },
+  { id:'tit_555',  name:'Titanium Drill DR-X555',  cat:'Drills', rarity:'LEGENDARY', hotm:6, time:'30s',  skyId:'TITANIUM_DRILL_DR_X555',
+    ings:[{item:'Titanium Drill DR-X455',qty:1},{item:'Refined Diamond',qty:20},{item:'Refined Titanium',qty:32},{item:'Enchanted Iron Block',qty:2},{item:'Mithril Plate',qty:15},{item:'Plasma',qty:20}] },
+  { id:'tit_655',  name:'Titanium Drill DR-X655',  cat:'Drills', rarity:'LEGENDARY', hotm:6, time:'30s',  skyId:'TITANIUM_DRILL_DR_X655',
+    ings:[{item:'Titanium Drill DR-X555',qty:1},{item:'Corleonite',qty:30},{item:'Flawless Ruby Gemstone',qty:1},{item:'Refined Diamond',qty:5},{item:'Gemstone Mixture',qty:16},{item:'Refined Titanium',qty:32},{item:'Mithril Plate',qty:10}] },
+  { id:'divans_d', name:"Divan's Drill",            cat:'Drills', rarity:'MYTHIC',    hotm:7, time:'30s',  skyId:'DIVANS_DRILL',
+    ings:[{item:'Titanium Drill DR-X655',qty:1},{item:"Divan's Alloy",qty:1}] },
+
+  // ── DRILL PARTS ──
+  { id:'mith_eng', name:'Mithril-Plated Drill Engine',    cat:'Drill Parts', rarity:'RARE', hotm:3, time:'1d',
+    ings:[{item:'Drill Motor',qty:2},{item:'Mithril Plate',qty:1}] },
+  { id:'tit_eng',  name:'Titanium-Plated Drill Engine',   cat:'Drill Parts', rarity:'RARE', hotm:5, time:'30s',
+    ings:[{item:'Mithril-Plated Drill Engine',qty:1},{item:'Refined Titanium',qty:8},{item:'Drill Motor',qty:2}] },
+  { id:'ruby_eng', name:'Ruby-Polished Drill Engine',     cat:'Drill Parts', rarity:'EPIC', hotm:7, time:'30s',
+    ings:[{item:'Titanium-Plated Drill Engine',qty:1},{item:'Perfect Ruby Gemstone',qty:1},{item:'Drill Motor',qty:5},{item:'Precursor Apparatus',qty:4}] },
+  { id:'saph_eng', name:'Sapphire-Polished Drill Engine', cat:'Drill Parts', rarity:'EPIC', hotm:8, time:'30s',
+    ings:[{item:'Ruby-Polished Drill Engine',qty:1},{item:'Perfect Sapphire Gemstone',qty:1},{item:'Drill Motor',qty:5},{item:'Precursor Apparatus',qty:4}] },
+  { id:'ambe_eng', name:'Amber-Polished Drill Engine',    cat:'Drill Parts', rarity:'EPIC', hotm:5, time:'1d',
+    ings:[{item:'Drill Motor',qty:1},{item:'Flawless Amber Gemstone',qty:2},{item:'Refined Mithril',qty:6},{item:'Golden Plate',qty:1}] },
+
+  // ── FUEL TANKS ──
+  { id:'mith_ftank',name:'Mithril-Infused Fuel Tank',  cat:'Fuel Tanks', rarity:'EPIC', hotm:3, time:'12h',
+    ings:[{item:'Fuel Canister',qty:2},{item:'Refined Mithril',qty:6},{item:'Enchanted Coal Block',qty:1}] },
+  { id:'tit_ftank', name:'Titanium-Infused Fuel Tank', cat:'Fuel Tanks', rarity:'EPIC', hotm:5, time:'1d',
+    ings:[{item:'Refined Titanium',qty:10},{item:'Refined Diamond',qty:10},{item:'Refined Mithril',qty:10},{item:'Fuel Canister',qty:10}] },
+  { id:'gem_ftank', name:'Gemstone Fuel Tank',         cat:'Fuel Tanks', rarity:'EPIC', hotm:6, time:'30s',
+    ings:[{item:'Titanium-Infused Fuel Tank',qty:1},{item:'Gemstone Mixture',qty:8},{item:'Flawless Jade Gemstone',qty:1}] },
+  { id:'perf_ftank',name:'Perfectly-Cut Fuel Tank',    cat:'Fuel Tanks', rarity:'LEGENDARY', hotm:6, time:'30s',
+    ings:[{item:'Gemstone Fuel Tank',qty:1},{item:'Gemstone Mixture',qty:12},{item:'Perfect Jade Gemstone',qty:1},{item:'Perfect Amber Gemstone',qty:1}] },
+
+  // ── ACCESSORIES ──
+  { id:'tit_tal',   name:'Titanium Talisman',     cat:'Accessories', rarity:'UNCOMMON',  hotm:2, time:'14h',
+    ings:[{item:'Refined Titanium',qty:2}] },
+  { id:'tit_ring',  name:'Titanium Ring',          cat:'Accessories', rarity:'RARE',      hotm:3, time:'1d',
+    ings:[{item:'Titanium Talisman',qty:1},{item:'Refined Titanium',qty:6}] },
+  { id:'tit_art',   name:'Titanium Artifact',      cat:'Accessories', rarity:'EPIC',      hotm:4, time:'1d 12h',
+    ings:[{item:'Titanium Ring',qty:1},{item:'Refined Titanium',qty:12}] },
+  { id:'tit_rel',   name:'Titanium Relic',         cat:'Accessories', rarity:'LEGENDARY', hotm:5, time:'3d',
+    ings:[{item:'Titanium Artifact',qty:1},{item:'Refined Titanium',qty:20}] },
+  { id:'dwarf_tal', name:'Dwarven Metal Talisman',  cat:'Accessories', rarity:'RARE',     hotm:3, time:'12h',
+    ings:[{item:'Refined Mithril',qty:2},{item:'Refined Titanium',qty:2}] },
+  { id:'dwarf_warm',name:'Dwarven Handwarmers',    cat:'Accessories', rarity:'UNCOMMON',  hotm:2, time:'3h',
+    ings:[{item:'Enchanted Wool',qty:4},{item:'Enchanted Mithril',qty:2}] },
+  { id:'dwarf_geo', name:'Dwarven Geode',          cat:'Accessories', rarity:'RARE',      hotm:3, time:'6h',
+    ings:[{item:'Refined Mithril',qty:2},{item:'Glacite Jewel',qty:8}] },
+
+  // ── ARMOR ──
+  { id:'tit_cloak', name:'Titanium Cloak',     cat:'Armor', rarity:'RARE',      hotm:4, time:'12h',
+    ings:[{item:'Refined Titanium',qty:8},{item:'Enchanted Leather',qty:4}] },
+  { id:'tit_belt',  name:'Titanium Belt',      cat:'Armor', rarity:'RARE',      hotm:4, time:'12h',
+    ings:[{item:'Refined Titanium',qty:4},{item:'Enchanted Leather',qty:8}] },
+  { id:'tit_gaunt', name:'Titanium Gauntlet',  cat:'Armor', rarity:'RARE',      hotm:4, time:'12h',
+    ings:[{item:'Refined Titanium',qty:8},{item:'Refined Mithril',qty:4}] },
+  { id:'tit_neck',  name:'Titanium Necklace',  cat:'Armor', rarity:'RARE',      hotm:4, time:'12h',
+    ings:[{item:'Refined Titanium',qty:6},{item:'Glacite Jewel',qty:6}] },
+  { id:'ameth_g',   name:'Amethyst Gauntlet',  cat:'Armor', rarity:'LEGENDARY', hotm:5, time:'2d',
+    ings:[{item:'Flawless Amethyst Gemstone',qty:8},{item:'Refined Mithril',qty:8},{item:'Mithril Plate',qty:4}] },
+  { id:'gem_gaunt', name:'Gemstone Gauntlet',  cat:'Armor', rarity:'LEGENDARY', hotm:6, time:'30s',
+    ings:[{item:'Amethyst Gauntlet',qty:1},{item:'Gemstone Mixture',qty:12},{item:'Flawless Amethyst Gemstone',qty:2},{item:'Mithril Plate',qty:2}] },
+  { id:'divan_h',   name:"Armor of Divan (Helmet)",   cat:'Armor', rarity:'LEGENDARY', hotm:7, time:'30s',
+    ings:[{item:'Mithril Plate',qty:8},{item:'Gemstone Mixture',qty:6},{item:'Flawless Amethyst Gemstone',qty:1},{item:'Pure Mithril',qty:2}] },
+  { id:'divan_c',   name:"Armor of Divan (Chest)",    cat:'Armor', rarity:'LEGENDARY', hotm:7, time:'30s',
+    ings:[{item:'Mithril Plate',qty:12},{item:'Gemstone Mixture',qty:8},{item:'Flawless Amethyst Gemstone',qty:1},{item:'Pure Mithril',qty:4}] },
+  { id:'divan_l',   name:"Armor of Divan (Leggings)", cat:'Armor', rarity:'LEGENDARY', hotm:7, time:'30s',
+    ings:[{item:'Mithril Plate',qty:10},{item:'Gemstone Mixture',qty:7},{item:'Flawless Amethyst Gemstone',qty:1},{item:'Pure Mithril',qty:3}] },
+  { id:'divan_b',   name:"Armor of Divan (Boots)",    cat:'Armor', rarity:'LEGENDARY', hotm:7, time:'30s',
+    ings:[{item:'Mithril Plate',qty:6},{item:'Gemstone Mixture',qty:5},{item:'Flawless Amethyst Gemstone',qty:1},{item:'Pure Mithril',qty:1}] },
+
+  // ── BEACONS ──
+  { id:'beacon2',   name:'Beacon II',   cat:'Beacons', rarity:'RARE', hotm:2, time:'20h',
+    ings:[{item:'Beacon I',qty:1},{item:'Refined Mithril',qty:5}] },
+  { id:'beacon3',   name:'Beacon III',  cat:'Beacons', rarity:'RARE', hotm:3, time:'1d 6h',
+    ings:[{item:'Beacon II',qty:1},{item:'Refined Mithril',qty:10}] },
+  { id:'beacon4',   name:'Beacon IV',   cat:'Beacons', rarity:'EPIC', hotm:4, time:'1d 16h',
+    ings:[{item:'Beacon III',qty:1},{item:'Refined Mithril',qty:20},{item:'Plasma',qty:1}] },
+  { id:'beacon5',   name:'Beacon V',    cat:'Beacons', rarity:'EPIC', hotm:5, time:'2d 2h',
+    ings:[{item:'Beacon IV',qty:1},{item:'Refined Mithril',qty:40},{item:'Plasma',qty:5}] },
+
+  // ── OTHER ──
+  { id:'diamonite', name:'Diamonite',           cat:'Other', rarity:'RARE',      hotm:3, time:'2d',
+    ings:[{item:'Refined Diamond',qty:16},{item:'Refined Mithril',qty:8}] },
+  { id:'amb_mat',   name:'Amber Material',      cat:'Other', rarity:'RARE',      hotm:4, time:'12h',
+    ings:[{item:'Golden Plate',qty:1},{item:'Flawless Amber Gemstone',qty:4},{item:'Refined Mithril',qty:3}] },
+  { id:'amb_neck',  name:'Amber Necklace',      cat:'Other', rarity:'EPIC',      hotm:5, time:'30s',
+    ings:[{item:'Amber Material',qty:8},{item:'Refined Mithril',qty:2}] },
+  { id:'gem_cham',  name:'Gemstone Chamber',    cat:'Other', rarity:'LEGENDARY', hotm:7, time:'30s',
+    ings:[{item:'Mithril Plate',qty:8},{item:'Gemstone Mixture',qty:8},{item:'Refined Diamond',qty:4}] },
+  { id:'rr_pass',   name:'Secret Railroad Pass',cat:'Other', rarity:'COMMON',    hotm:7, time:'30s',
+    ings:[{item:'Flawless Ruby Gemstone',qty:1},{item:'Refined Mithril',qty:2},{item:'Corleonite',qty:8}] },
+  { id:'tit_tess',  name:'Titanium Tesseract',  cat:'Other', rarity:'LEGENDARY', hotm:5, time:'3d',
+    ings:[{item:'Refined Titanium',qty:32},{item:'Diamonite',qty:2},{item:'Beacon V',qty:1}] },
+];
+
+const BY_NAME = {};
+DB.forEach(r => { BY_NAME[r.name] = r; });
+
+const CATS = ['Refined Materials','Materials','Pickaxes','Drills','Drill Parts','Fuel Tanks','Accessories','Armor','Beacons','Other'];
+const CAT_ICO = {'Refined Materials':'💎','Materials':'🔩','Pickaxes':'⛏️','Drills':'🔧',
+  'Drill Parts':'⚙️','Fuel Tanks':'🛢️','Accessories':'💍','Armor':'🛡️','Beacons':'📡','Other':'📦'};
+
+// ════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════
+let selected = new Set();
+let inventory = {};
+let rightTab = 'inv';
+let listFilter = 'all';
+
+function load(){
+  try{
+    const s = localStorage.getItem('hsb_forge_v6');
+    if(s){ const p=JSON.parse(s); selected=new Set(p.s||[]); inventory=p.i||{}; }
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem('hsb_forge_v6', JSON.stringify({s:[...selected],i:inventory})); }catch(e){}
+}
+
+// ════════════════════════════════════════════════════
+//  CHAIN ENGINE
+//
+//  resolveNeeded(itemName, qty):
+//    Returns a flat { name: qtyStillMissing } map.
+//    At each node:
+//      - deduct from inventory[itemName]
+//      - for remaining units, if there's a recipe, expand it
+//      - otherwise it's a raw base item
+//
+//  Key fix vs previous version: inventory is treated as a
+//  "stock" that gets consumed as we walk the tree.
+//  We use a COPY of inventory so repeated calls don't
+//  mutate state.
+// ════════════════════════════════════════════════════
+function resolveNeeded(itemName, qty, stock, visited = new Set()){
+  // Consume from stock first
+  const have = stock[itemName] || 0;
+  const consume = Math.min(have, qty);
+  if(consume > 0) stock[itemName] = have - consume;
+  const remaining = qty - consume;
+  if(remaining === 0) return {};
+
+  const rec = BY_NAME[itemName];
+  if(!rec || visited.has(itemName)){
+    // Raw base or cycle: need `remaining` more
+    return { [itemName]: remaining };
+  }
+
+  const next = new Set(visited).add(itemName);
+  const result = {};
+  for(const ing of rec.ings){
+    const sub = resolveNeeded(ing.item, ing.qty * remaining, stock, next);
+    for(const [k,v] of Object.entries(sub)){
+      result[k] = (result[k]||0) + v;
+    }
+  }
+  return result;
+}
+
+/** What's needed across ALL selected recipes (with shared stock deduction) */
+function aggregateNeeded(){
+  // Deep copy inventory so we don't mutate real state
+  const stock = Object.assign({}, inventory);
+  const total = {};
+  selected.forEach(id => {
+    const r = DB.find(r => r.id === id);
+    if(!r) return;
+    for(const ing of r.ings){
+      const sub = resolveNeeded(ing.item, ing.qty, stock);
+      for(const [k,v] of Object.entries(sub)){
+        total[k] = (total[k]||0) + v;
+      }
+    }
+  });
+  return total;
+}
+
+/** What's needed for a SINGLE recipe (fresh stock copy) */
+function neededForRecipe(r){
+  const stock = Object.assign({}, inventory);
+  const total = {};
+  for(const ing of r.ings){
+    const sub = resolveNeeded(ing.item, ing.qty, stock);
+    for(const [k,v] of Object.entries(sub)){
+      total[k] = (total[k]||0) + v;
+    }
+  }
+  return total;
+}
+
+/**
+ * collectAllChainItems: walk the full tree and return every
+ * item name that appears, split into:
+ *   forged  = items that have a forge recipe (intermediates)
+ *   base    = items without a forge recipe (raw mats)
+ */
+function collectTree(itemName, forged, base, visited = new Set()){
+  if(visited.has(itemName)) return;
+  const rec = BY_NAME[itemName];
+  if(rec){
+    forged.add(itemName);
+    const next = new Set(visited).add(itemName);
+    rec.ings.forEach(ing => collectTree(ing.item, forged, base, next));
+  } else {
+    base.add(itemName);
+  }
+}
+
+function allItemsForSelected(){
+  const forged = new Set(), base = new Set();
+  selected.forEach(id => {
+    const r = DB.find(r=>r.id===id);
+    if(!r) return;
+    r.ings.forEach(ing => collectTree(ing.item, forged, base, new Set()));
+  });
+  return { forged: [...forged].sort(), base: [...base].sort() };
+}
+
+/**
+ * For the inventory display: how many of `itemName` does
+ * the recipe tree demand in total, ignoring current inventory?
+ * (This is just for showing "/X needed" next to the input.)
+ */
+function rawDemand(itemName){
+  let total = 0;
+  selected.forEach(id => {
+    const r = DB.find(r=>r.id===id);
+    if(!r) return;
+    function walk(name, qty, vis){
+      if(name === itemName){ total += qty; return; }
+      const rec = BY_NAME[name];
+      if(!rec || vis.has(name)) return;
+      const next = new Set(vis).add(name);
+      rec.ings.forEach(ing => walk(ing.item, ing.qty*qty, next));
+    }
+    r.ings.forEach(ing => walk(ing.item, ing.qty, new Set([r.name])));
+  });
+  return total;
+}
+
+// ════════════════════════════════════════════════════
+//  RENDER LEFT
+// ════════════════════════════════════════════════════
+function renderLeft(){
+  const el = document.getElementById('left');
+  const q = (document.getElementById('srch')?.value||'').toLowerCase().trim();
+  let list = DB;
+  if(listFilter==='sel') list = list.filter(r=>selected.has(r.id));
+  if(q) list = list.filter(r=>r.name.toLowerCase().includes(q)||r.cat.toLowerCase().includes(q));
+  if(!list.length){ el.innerHTML=`<div class="empty">Nenhuma receita encontrada.</div>`; return; }
+
+  const groups={};
+  CATS.forEach(c=>{ const it=list.filter(r=>r.cat===c); if(it.length) groups[c]=it; });
+
+  el.innerHTML = Object.entries(groups).map(([cat,items])=>`
+    <div class="cat-lbl">${CAT_ICO[cat]||'📦'} ${cat}</div>
+    ${items.map(r=>{
+      const on = selected.has(r.id);
+      const url = r.skyId ? `https://sky.shiiyu.moe/item/${r.skyId}` : null;
+      return `<div class="rc ${on?'on':''}" onclick="toggleRec('${r.id}')">
+        ${url
+          ? `<img src="${url}" class="rc-ico"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" alt="">
+             <div class="rc-ico-ph" style="display:none">⚒</div>`
+          : `<div class="rc-ico-ph">⚒</div>`}
+        <div class="rc-info">
+          <div class="rc-name">${r.name}</div>
+          <div class="rc-meta">
+            <span class="r-${r.rarity}" style="font-weight:700;font-size:11px">${r.rarity}</span>
+            <span>· HotM ${r.hotm}</span>
+            <span>· ⏱ ${r.time}</span>
+          </div>
+        </div>
+        ${on?'<span class="chk">✓</span>':''}
+      </div>`;
+    }).join('')}
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════
+//  RENDER CENTER
+// ════════════════════════════════════════════════════
+function renderCenter(){
+  const noSel = document.getElementById('no-sel');
+  const bd = document.getElementById('breakdown');
+  if(!selected.size){ noSel.style.display=''; bd.style.display='none'; return; }
+  noSel.style.display='none'; bd.style.display='';
+
+  let html = '';
+  selected.forEach(id=>{
+    const r = DB.find(r=>r.id===id);
+    if(r) html += buildCard(r);
+  });
+
+  if(selected.size > 1){
+    const needed = aggregateNeeded();
+    const entries = Object.entries(needed).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+    const nT = entries.length;
+    html += `<div class="total-blk">
+      <div class="total-hdr">
+        <div class="total-hdr-title">⚑ Total necessário — ${selected.size} receitas</div>
+        <div class="chips">
+          <span class="chip ch-t">${nT} itens</span>
+          <span class="chip ch-m">${nT} faltando</span>
+        </div>
+      </div>
+      <div class="total-body">
+        ${nT===0
+          ? '<div style="color:var(--green);font-size:15px;font-weight:700;padding:6px">✓ Você tem tudo!</div>'
+          : entries.map(([item,qty])=>`
+            <div class="miss-row">
+              <div class="inv-ico-ph">${BY_NAME[item]?'🔗':'◆'}</div>
+              <span class="miss-n">${item}</span>
+              <span class="miss-q">×${qty}</span>
+            </div>`).join('')}
+      </div>
+    </div>`;
+  }
+  bd.innerHTML = html;
+}
+
+function buildCard(r){
+  const url = r.skyId ? `https://sky.shiiyu.moe/item/${r.skyId}` : null;
+  const recipeNeeded = neededForRecipe(r);
+
+  const rows = r.ings.map(ing=>{
+    const need = ing.qty;
+    const have = inventory[ing.item]||0;
+    const miss = Math.max(0, need-have);
+    const isChain = !!BY_NAME[ing.item];
+    const key = `fc_${r.id}_${ing.item.replace(/[^a-z0-9]/gi,'_')}`;
+
+    // Sub-chain: what's still needed AFTER consuming inventory
+    let subHtml = '';
+    if(isChain){
+      const stock = Object.assign({}, inventory);
+      const sub = resolveNeeded(ing.item, ing.qty, stock);
+      const subEntries = Object.entries(sub).filter(([,v])=>v>0);
+
+      if(subEntries.length === 0){
+        subHtml = `<span style="font-size:11px;color:var(--green);font-weight:700;margin-left:2px">✓ coberto</span>`;
+      } else {
+        const subRows = subEntries.map(([si,sq])=>{
+          const sh = inventory[si]||0;
+          // These are already "still needed" quantities from resolveNeeded
+          return `<div class="sr">
+            <div class="sr-name">
+              <div class="inv-ico-ph" style="width:16px;height:16px;font-size:8px">◆</div>
+              <span>${si}</span>
+            </div>
+            <span class="sr-need">${sq}</span>
+            <span class="sr-have lo">${sh}</span>
+            <span class="sr-miss need">${sq}</span>
+          </div>`;
+        }).join('');
+        subHtml = `<div style="margin-top:3px">
+          <span class="sub-btn" id="btn_${key}" onclick="toggleSub('${key}')">⊕ materiais base</span>
+          <div class="sub-block" id="${key}">
+            <div style="display:grid;grid-template-columns:1fr 76px 76px 76px;gap:4px;
+              padding:3px 6px 4px;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">
+              <span>Material</span><span style="text-align:right">Falta</span><span style="text-align:right">Tem</span><span></span>
+            </div>
+            ${subRows}
+          </div>
+        </div>`;
+      }
+    }
+
+    return `<div class="ir">
+      <div class="ir-name-wrap">
+        <div class="ir-name-row">
+          ${isChain
+            ? `<span class="chain-ico" title="Item forjado — tem sub-receita">🔗</span>`
+            : `<div class="item-ico-ph">◆</div>`}
+          <span class="ir-item-name ${isChain?'is-chain':''}">${ing.item}</span>
+        </div>
+        ${subHtml}
+      </div>
+      <div class="ir-val ir-need">${need}</div>
+      <div class="ir-val ir-have ${have>=need?'ok':'lo'}">${have}</div>
+      <div class="ir-val ir-miss ${miss>0?'need':'done'}">${miss>0?miss:'✓'}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="fc">
+    <div class="fc-hdr">
+      ${url
+        ? `<img src="${url}" class="fc-img"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" alt="">
+           <div class="fc-img-ph" style="display:none">⚒</div>`
+        : `<div class="fc-img-ph">⚒</div>`}
+      <div style="flex:1;min-width:0">
+        <div class="fc-name">${r.name}</div>
+        <div class="fc-meta">
+          <span class="fc-rarity r-${r.rarity}">${r.rarity}</span>
+          <span class="fc-hotm">· HotM ${r.hotm}</span>
+          <span class="fc-time">⏱ ${r.time}</span>
+        </div>
+      </div>
+    </div>
+    <div class="fc-body">
+      <div class="sec-lbl">
+        📋 Ingredientes
+        <span class="sc ch-t">${r.ings.length} itens</span>
+      </div>
+      <div class="ih">
+        <span>Item</span>
+        <span style="text-align:right">Necessário</span>
+        <span style="text-align:right">Possui</span>
+        <span style="text-align:right">Falta</span>
+      </div>
+      ${rows}
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+//  RENDER RIGHT
+// ════════════════════════════════════════════════════
+function renderRight(){
+  const el = document.getElementById('right');
+  if(!selected.size){
+    el.innerHTML = `<div class="empty">Selecione receitas para ver os materiais necessários.</div>`;
+    return;
+  }
+
+  if(rightTab==='inv'){
+    const { forged, base } = allItemsForSelected();
+
+    function buildSection(items, label, icon){
+      if(!items.length) return '';
+      return `<div class="inv-section-lbl">${icon} ${label}
+        <span style="font-size:10px;color:var(--text3)">(${items.length})</span>
+      </div>
+      ${items.map(item=>{
+        const have = inventory[item]||0;
+        const demand = rawDemand(item);
+        const ok = demand > 0 && have >= demand;
+        const miss = demand > 0 && have < demand;
+        const statusCls = ok ? 'inv-ok' : miss ? 'inv-miss' : 'inv-zero';
+        const safe = item.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+        return `<div class="inv-row ${statusCls}">
+          <div class="inv-ico-ph">${BY_NAME[item]?'🔗':'◆'}</div>
+          <span class="inv-n ${BY_NAME[item]?'forged':''}" title="${item}">${item}</span>
+          ${demand>0 ? `<span class="inv-need-badge">/${demand}</span>` : ''}
+          <input type="number" class="inv-q" min="0" value="${have}"
+            onchange="setInv('${safe}',this.value)">
+        </div>`;
+      }).join('')}`;
+    }
+
+    el.innerHTML = `
+      ${buildSection(forged, 'Itens forjados', '🔗')}
+      ${buildSection(base,   'Materiais base', '◆')}
+      <div style="margin-top:14px">
+        <button class="btn" style="width:100%" onclick="clearInv()">⟳ Limpar inventário</button>
+      </div>
+    `;
+
+  } else {
+    const needed = aggregateNeeded();
+    const entries = Object.entries(needed).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+    if(!entries.length){
+      el.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;
+        justify-content:center;height:200px;gap:10px;text-align:center">
+        <div style="font-size:40px">✓</div>
+        <div style="font-family:'Cinzel',serif;font-size:13px;font-weight:700;
+          letter-spacing:3px;text-transform:uppercase;color:var(--green);
+          text-shadow:0 0 15px rgba(85,255,85,0.4)">TUDO PRONTO!</div>
+      </div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div style="font-size:10px;color:var(--red);font-weight:700;letter-spacing:2px;
+        text-transform:uppercase;padding:4px 2px 8px;border-bottom:1px solid var(--border);margin-bottom:8px">
+        ⚠ ${entries.length} itens ainda faltando
+      </div>
+      ${entries.map(([item,qty])=>`
+        <div class="miss-row">
+          <div class="inv-ico-ph">${BY_NAME[item]?'🔗':'◆'}</div>
+          <span class="miss-n">${item}</span>
+          <span class="miss-q">×${qty}</span>
+        </div>`).join('')}`;
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  ACTIONS
+// ════════════════════════════════════════════════════
+function toggleRec(id){
+  if(selected.has(id)) selected.delete(id); else selected.add(id);
+  render();
+}
+function toggleSub(key){
+  const el=document.getElementById(key);
+  const btn=document.getElementById('btn_'+key);
+  if(el){ el.classList.toggle('open'); btn&&btn.classList.toggle('active'); }
+}
+function setInv(item,val){
+  const v=parseInt(val);
+  inventory[item]=isNaN(v)?0:Math.max(0,v);
+  renderCenter(); renderRight(); save();
+}
+function clearSel(){ selected.clear(); render(); }
+function clearInv(){ if(confirm('Zerar todo o inventário?')){ inventory={}; render(); } }
+function setFilter(f){
+  listFilter=f;
+  document.getElementById('tab-all').classList.toggle('on',f==='all');
+  document.getElementById('tab-sel').classList.toggle('on',f==='sel');
+  renderLeft();
+}
+function setRight(t){
+  rightTab=t;
+  document.getElementById('tab-inv').classList.toggle('on',t==='inv');
+  document.getElementById('tab-miss').classList.toggle('on',t==='miss');
+  renderRight();
+}
+function render(){
+  renderLeft(); renderCenter(); renderRight();
+  const n=selected.size;
+  document.getElementById('sel-info').textContent=n
+    ?`${n} receita${n>1?'s':''} selecionada${n>1?'s':''}` : '';
+  save();
+}
+
+load();
+render();
+</script>
+</body>
+</html>
